@@ -64,8 +64,7 @@ public class WorkerConsoleApp
         var worker = new Worker();
         ReadUntilValid("Фамилия и инициалы: ", worker.ChangeFullName);
 
-        _output.WriteLine($"Должности на кафедре: {string.Join(", ", Organization.Positions)}");
-        ReadUntilValid("Должность: ", worker.ChangePosition);
+        worker.ChangePosition(ReadPosition());
 
         if (Organization.IsTeaching(worker.Position))
         {
@@ -79,6 +78,38 @@ public class WorkerConsoleApp
         worker.ChangeSalary(ReadDecimal("Зарплата, руб.: ", 0));
         worker.ChangeHireYear(ReadInt("Год поступления на работу: ", Worker.MinHireYear, _currentYear));
         return worker;
+    }
+
+    private string ReadPosition()
+    {
+        string[] positions = Organization.Positions.ToArray();
+        _output.WriteLine("Должности на кафедре:");
+        for (int i = 0; i < positions.Length; i++)
+        {
+            _output.WriteLine($"  {i + 1}. {positions[i]}");
+        }
+
+        while (true)
+        {
+            string text = ReadLine("Должность (номер из списка или название): ").Trim();
+            if (int.TryParse(text, out int number))
+            {
+                if (number >= 1 && number <= positions.Length)
+                {
+                    return positions[number - 1];
+                }
+
+                _output.WriteLine($"Ошибка: номер должности должен быть от 1 до {positions.Length}.");
+                continue;
+            }
+
+            if (text.Length > 0)
+            {
+                return text;
+            }
+
+            _output.WriteLine("Ошибка: Название должности не может быть пустым. Попробуйте ещё раз.");
+        }
     }
 
     private void ReadUntilValid(string prompt, Action<string> apply)

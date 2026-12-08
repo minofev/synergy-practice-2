@@ -71,6 +71,23 @@ public class WorkerConsoleAppTests
         Assert.Contains("- Иванов (стаж: 10 лет)", output);
     }
 
+    [Fact]
+    public void PositionCanBeChosenByNumber()
+    {
+        var input = new StringReader(string.Join(Environment.NewLine,
+            "1",
+            "Иванов И. И.", "99", "3", "к.э.н.", "95000", "2015",
+            "0"));
+        var output = new StringWriter();
+        var app = new WorkerConsoleApp(input, output, 2025);
+
+        app.Run();
+
+        Assert.Contains("Ошибка: номер должности должен быть от 1 до 8.", output.ToString());
+        var lecturer = Assert.IsType<Lecturer>(app.Registry.Workers[0]);
+        Assert.Equal("Доцент", lecturer.Position);
+    }
+
     [Theory]
     [InlineData(1, "1 год")]
     [InlineData(3, "3 года")]
