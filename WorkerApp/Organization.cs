@@ -1,14 +1,30 @@
 namespace WorkerApp;
 
 /// <summary>
-/// Организация, на базе которой проходила практика.
+/// Подразделение, на базе которого проходила практика.
 /// </summary>
 public static class Organization
 {
-    public const string Name = "ORGANIZATION_NAME";
+    public const string Name = "кафедра цифровой экономики Университета «Синергия»";
 
-    public static readonly string[] Positions =
+    public static readonly string[] TeachingPositions =
     [
-        "Инженер-программист",
+        "Заведующий кафедрой",
+        "Профессор",
+        "Доцент",
+        "Старший преподаватель",
+        "Преподаватель",
     ];
+
+    public static readonly string[] SupportPositions =
+    [
+        "Специалист по учебно-методической работе",
+        "Инженер-программист",
+        "Лаборант",
+    ];
+
+    public static IEnumerable<string> Positions => TeachingPositions.Concat(SupportPositions);
+
+    public static bool IsTeaching(string position) =>
+        TeachingPositions.Contains(position.Trim(), StringComparer.OrdinalIgnoreCase);
 }
