@@ -24,6 +24,7 @@ public class WorkerConsoleApp
     public void Run()
     {
         _output.WriteLine($"Учёт работников: {Organization.Name}");
+        _output.WriteLine("Программа выводит фамилии работников, чей стаж больше заданного.");
         _output.WriteLine();
 
         int count = ReadInt("Сколько работников нужно ввести? ", 1, 1000);
@@ -63,8 +64,17 @@ public class WorkerConsoleApp
         var worker = new Worker();
         ReadUntilValid("Фамилия и инициалы: ", worker.ChangeFullName);
 
-        _output.WriteLine($"Должности в организации: {string.Join(", ", Organization.Positions)}");
+        _output.WriteLine($"Должности на кафедре: {string.Join(", ", Organization.Positions)}");
         ReadUntilValid("Должность: ", worker.ChangePosition);
+
+        if (Organization.IsTeaching(worker.Position))
+        {
+            var lecturer = new Lecturer();
+            lecturer.ChangeFullName(worker.FullName);
+            lecturer.ChangePosition(worker.Position);
+            lecturer.ChangeAcademicDegree(ReadLine("Учёная степень (Enter, если нет): "));
+            worker = lecturer;
+        }
 
         worker.ChangeSalary(ReadDecimal("Зарплата, руб.: ", 0));
         worker.ChangeHireYear(ReadInt("Год поступления на работу: ", Worker.MinHireYear, _currentYear));

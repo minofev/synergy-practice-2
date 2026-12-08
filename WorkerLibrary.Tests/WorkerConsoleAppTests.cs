@@ -1,4 +1,5 @@
 using WorkerApp;
+using WorkerLibrary;
 
 namespace WorkerLibrary.Tests;
 
@@ -17,13 +18,30 @@ public class WorkerConsoleAppTests
     {
         string output = Run(
             "2",
-            "Иванов И. И.", "Аналитик", "95000", "2015",
-            "Петров П. П.", "Тестировщик", "80000,5", "2023",
+            "Иванов И. И.", "Доцент", "к.э.н.", "95000", "2015",
+            "Петров П. П.", "Инженер-программист", "80000,5", "2023",
             "5");
 
         Assert.Contains("Работники со стажем более 5 лет:", output);
         Assert.Contains("- Иванов (стаж: 10 лет)", output);
         Assert.DoesNotContain("- Петров", output);
+    }
+
+    [Fact]
+    public void AsksAcademicDegreeOnlyForTeachingPositions()
+    {
+        var input = new StringReader(string.Join(Environment.NewLine,
+            "2",
+            "Иванов И. И.", "доцент", "к.э.н.", "95000", "2015",
+            "Петров П. П.", "Лаборант", "40000", "2023",
+            "0"));
+        var app = new WorkerConsoleApp(input, new StringWriter(), 2025);
+
+        app.Run();
+
+        var lecturer = Assert.IsType<Lecturer>(app.Registry.Workers[0]);
+        Assert.Equal("к.э.н.", lecturer.AcademicDegree);
+        Assert.IsType<Worker>(app.Registry.Workers[1]);
     }
 
     [Fact]
